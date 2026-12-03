@@ -22,11 +22,11 @@ from torch.utils.data import DataLoader
 import config as C
 from model import RingNet, Galaxies, EVAL_TF
 
-N = int(sys.argv[1]) if len(sys.argv) > 1 else 100_000
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 400_000
 CHUNK = 2000                                   # galaxies per save
 OUT = C.DATA / "q1_predictions.csv"            # in data/, so not on GitHub
 RING_MODEL = C.DATA / "best_model.pt"
-TYPE_MODEL = C.DATA / "best_model_ringtype.pt"
+TYPE_MODEL = C.DATA / "best_model_ringtype2.pt"
 
 # ---------------- 1. pick random unlabelled galaxies ----------------
 cols = pq.read_schema(C.MORPH_PATH).names
@@ -39,8 +39,8 @@ cat["object_id"] = cat["object_id"].astype("int64")
 cat = cat[cat["area"] >= C.MIN_AREA]
 
 labelled = set(pd.read_csv(C.LABELS_PATH)["object_id"].astype("int64"))
-cat = cat[~cat["object_id"].isin(labelled)]              # nothing we've already labelled
-print(f"eligible: {len(cat)} galaxies (area >= {C.MIN_AREA}, not labelled)")
+#cat = cat[~cat["object_id"].isin(labelled)]              # nothing already labelled
+print(f"eligible: {len(cat)} galaxies (area >= {C.MIN_AREA})")
 
 # same seed -> same sample every run, which is what makes restarting work
 sample = cat.sample(n=min(N, len(cat)), random_state=C.SEED).reset_index(drop=True)
